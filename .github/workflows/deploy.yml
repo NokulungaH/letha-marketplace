@@ -1,0 +1,60 @@
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # The site lives under the repository's name, whatever that is.
+      BASE_PATH: /${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      # A repository called <owner>.github.io, or one with a custom domain, is served from the root.
+      - name: Use the root path when the site has its own domain
+        if: endsWith(github.event.repository.name, '.github.io') || vars.CUSTOM_DOMAIN == 'true'
+        run: echo "BASE_PATH=" >> "$GITHUB_ENV"
+      - run: npm run build
+      - name: Browser tests on the exact files that will be published
+        run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with: { name: browser-test-results, path: test-results }
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with: { path: dist }
+
+  deploy:
+    needs: [unit, build]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: { group: pages, cancel-in-progress: false }
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

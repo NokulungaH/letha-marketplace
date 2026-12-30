@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/gabarito/wght.css';
+@import '@fontsource-variable/figtree/wght.css';
+
+/* Colours come from bougainvillea over a garden wall, with marigold for highlights. */
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Gabarito Variable', 'Figtree Variable', system-ui, sans-serif;
+
+  --color-ink: #26152b;
+  --color-soft: #655769;
+  --color-line: #e4dce5;
+  --color-page: #faf8fb;
+  --color-brand: #a3114f;
+  --color-brand-dark: #7d0b3b;
+  --color-brand-tint: #fbe9f0;
+  --color-marigold: #ffc531;
+  --color-leaf: #17663f;
+  --color-leaf-tint: #e0f2e6;
+  --color-amber-ink: #7a4a00;
+  --color-amber-tint: #fff0cc;
+  --color-danger: #a51d1d;
+  --color-danger-tint: #fce8e6;
+  --color-sky-ink: #1d4e79;
+  --color-sky-tint: #e2eff9;
+}
+
+@layer base {
+  html { scroll-padding-top: 6rem; }
+  body { @apply bg-page font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-display font-bold tracking-tight text-balance; }
+  button, select, summary, label[for], [type='checkbox'], [type='radio'] { cursor: pointer; }
+  :disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+  .on-dark :focus-visible { outline-color: var(--color-marigold); }
+  input, select, textarea { accent-color: var(--color-brand); }
+}
+
+@layer utilities {
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
