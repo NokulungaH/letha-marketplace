@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Art } from '@/components/ProductArt';
 import { ProductCard, ShopCard, goodsOf } from '@/components/ShopParts';
 import { Shopfront } from '@/components/Shopfront';
+import { ShopStreet } from '@/components/ShopStreet';
 import { LinkButton } from '@/components/ui';
 import { brand } from '@/config/brand';
 import { useMarketplace } from '@/context/MarketplaceContext';
@@ -34,11 +35,10 @@ export function Home() {
   return (
     <>
       <section className="overflow-hidden bg-sky-tint">
-        <div className="mx-auto max-w-7xl px-4 pt-8 md:pt-12">
+        <ShopStreet intro={<>
           <h1 className="max-w-3xl text-4xl leading-[1.05] sm:text-5xl md:text-6xl">{brand.tagline}</h1>
           <p className="mt-3 max-w-xl text-lg">Lunch, groceries, a braai pack, plasters or a bunch of flowers. Pick a shop and a local driver brings it.</p>
-        </div>
-        <ul aria-label="Shops on the street" className="no-scrollbar mt-6 flex items-end gap-1 overflow-x-auto px-4 pt-2 md:mt-10 md:px-[max(1rem,calc((100vw-80rem)/2+1rem))]">
+        </>}>
           {street.map((shop) => (
             <li key={shop.id} className="w-64 shrink-0 md:w-80">
               <Link to={`/shop/${shop.id}`} aria-label={`Visit ${shop.name}`} className="block transition-transform hover:-translate-y-1 focus-visible:outline-offset-[-3px]">
@@ -46,7 +46,7 @@ export function Home() {
               </Link>
             </li>
           ))}
-        </ul>
+        </ShopStreet>
         <div aria-hidden="true" className="h-5 border-t-4 border-marigold bg-ink" />
       </section>
 

@@ -31,3 +31,20 @@ test('a merchant photo is saved and shown to customers, and other files are refu
   await page.goto('shop/bunny-bean');
   await expect(page.getByRole('img', { name: 'Mango lassi' })).toHaveAttribute('src', /^data:image\/jpeg/);
 });
+
+test('the arrows reach every shop on the street and stop at each end', async ({ page }) => {
+  await open(page);
+  const next = page.getByRole('button', { name: 'More shops' });
+  const back = page.getByRole('button', { name: 'Previous shops' });
+  const shops = page.getByRole('list', { name: 'Shops on the street' }).getByRole('link');
+  await expect(shops).toHaveCount(12);
+  await expect(back).toBeDisabled();
+  await expect(shops.last()).not.toBeInViewport();
+  await expect(async () => {
+    if (await next.isEnabled()) await next.click();
+    await expect(next).toBeDisabled({ timeout: 700 });
+  }).toPass();
+  await expect(shops.last()).toBeInViewport({ ratio: 0.9 });
+  await back.click();
+  await expect(next).toBeEnabled();
+});
